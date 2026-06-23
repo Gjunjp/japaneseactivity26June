@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語教師的活動百寶箱 (涵蓋 ５級〜１級)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; }
+        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        /** @jsx React.createElement */
+        /** @jsxFrag React.Fragment */
+
+        const { useState, useEffect } = React;
+
+        const Icon = ({ path, className = "w-6 h-6", viewBox="0 0 24 24" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" className={className} viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {path}
+            </svg>
+        );
+        const BookOpen = (p) => <Icon {...p} path={<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>} />;
+        const MessageCircle = (p) => <Icon {...p} path={<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>} />;
+        const Brain = (p) => <Icon {...p} path={<><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></>} />;
+        const Lightbulb = (p) => <Icon {...p} path={<><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 9.5 6 4.65 4.65 0 0 0 8 11.5c0 1.3 1.09 2.2 2.91 2.5"/></>} />;
+        const Clock = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />;
+        const Users = (p) => <Icon {...p} path={<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>} />;
+        const X = (p) => <Icon {...p} path={<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>} />;
+
+        const activityDB = {
+            n5n4: {
+                title: "初階 (５級・４級) 活動庫",
+                desc: "奠定基礎，克服開口恐懼，建立直覺反射。",
+                icon: <MessageCircle className="w-8 h-8 text-blue-500" />,
+                theme: "blue",
+                sections: [
+                    {
+                        subtitle: "單字與讀音建立",
+                        items: [
+                            { emoji: "⚡", name: "投影片閃視反應", time: "５分", group: "全班", desc: "投影片快速閃現動詞(如：吃)，學生馬上喊出搭配的名詞(如：拉麵)。訓練直覺反射，不給思考翻譯的時間。", steps: ["老師用中文講解規則，確認反向操作邏輯。","播放投影片，字卡快速閃現。","學生看到「飲みます」，大聲搶答「水」或「コーヒー」。"] },
+                            { emoji: "🙆", name: "選邊站", time: "１０分", group: "全班", desc: "老師唸短句。如果搭配錯誤，學生比出叉叉手勢或跑向叉叉區。", steps: ["老師唸短句：「吃飯用喝的？」","學生判斷搭配是否合理，合理的比圈，不合理的比叉。","選錯的學生暫時淘汰或扣分。"] },
+                            { emoji: "💣", name: "炸彈遊戲 (造句)", time: "１５分", group: "圍圈", desc: "傳遞計時器。使用網路轉盤隨機顯示圖片，拿到球的人必須用該圖造出短語才能傳給下一位。", steps: ["全班圍圈，老師設定手機計時器三十秒。","轉盤轉出圖片(如：看電視)，拿手機的人馬上說日文：「テレビを見ます！」","說對才能傳給下一位。鈴響時拿著手機的人接受趣味懲罰。"] },
+                            { emoji: "🔗", name: "連連看大對抗", time: "１０分", group: "分兩隊", desc: "投影片顯示左右兩列（左名詞、右動詞）。兩隊輪流派代表，口頭說出正確組合。", steps: ["分為紅藍兩隊。","老師顯示詞彙，兩隊代表輪流起立大聲唸出搭配。","答對得分，最快連完的隊伍獲勝。"] }
+                        ]
+                    },
+                    {
+                        subtitle: "會話與文法結構",
+                        items: [
+                            { emoji: "🎡", name: "轉盤造句大挑戰", time: "８分", group: "分組", desc: "設置「主詞區」與「動詞區」兩個轉盤。轉到什麼，學生就要造出完整句子。", steps: ["轉出「爸爸」和「唱歌」。","學生搶答：「お父さんは歌を歌います。」","進階可加入「時間」或「地點」轉盤。"] },
+                            { emoji: "💨", name: "助詞大風吹", time: "５分", group: "全班", desc: "老師唸一句話省略助詞。指定助詞的人要起立或拍手。", steps: ["分配動作：聽到『を』拍手、聽到『に』起立、聽到『で』摸頭。","老師唸：「学校（空白）行きます」。學生判斷是『に』，全班起立。"] },
+                            { emoji: "🎭", name: "角色扮演挑戰", time: "１５分", group: "兩人一組", desc: "投影片顯示角色設定。依據當課句型進行一分鐘生存對話。", steps: ["設定場景：餐廳。角色甲：很餓的客人；角色乙：一直送錯菜的店員。","任務：甲必須成功吃到正確的菜。","練習抗議、點餐、道歉的日語表現。"] },
+                            { emoji: "🎤", name: "小小採訪員", time: "１５分", group: "三人一組", desc: "學生扮演記者，互相採訪詢問人事時地物。", steps: ["一位學生當名人，另外兩位當記者提問。","問：何時來日本？吃了什麼？","最後記者要用「轉述句型」向全班報告採訪內容。"] }
+                        ]
+                    }
+                ]
+            },
+            n3n2: {
+                title: "中上級（３級・２級）アクティビティ",
+                desc: "意見を述べる力を養い、複雑な場面や長文の会話に対応する。",
+                icon: <BookOpen className="w-8 h-8 text-emerald-500" />,
+                theme: "emerald",
+                sections: [
+                    {
+                        subtitle: "長文理解と情報再構築",
+                        items: [
+                            { emoji: "🧩", name: "ジグソーリーディング", time: "２０分", group: "三人グループ", desc: "長文を三つに分け、学生が自分の担当部分を読み、口頭で伝え合って全体の話を完成させる。", steps: ["クラスを専門家グループに分ける（それぞれ担当部分のみを読む）。", "内容を理解した後、異なる部分を読んだ学生で新しいグループを作る。", "本文を見ずに、自分の言葉で読んだ内容をグループのメンバーに説明する。", "最後に教師が質問し、グループ全員の理解度を確認する。"] },
+                            { emoji: "🗣️", name: "三分間要約", time: "１５分", group: "個人作業", desc: "長文を読んだ後、そのまま読むのではなく、指定された文型を使って自分の言葉で要点を三つにまとめる。", steps: ["社会現象に関する文章を読む。", "準備時間を五分与え、要点を三つ抽出させる。", "「〜によると」「〜ざるを得ない」などの指定された文型を必ず使用する。", "三分間で要約を発表する。"] },
+                            { emoji: "🕵️", name: "筆者への反論", time: "１０分", group: "グループ", desc: "文章中から自分が納得できない部分を探し、日本語で反論する。", steps: ["文章を読んだ後、「筆者の意見で一番おかしいと思うのはどこですか」と問いかける。", "「〜とは言い難い」「〜というわけではない」などの反論の文型を使用させる。", "例：「筆者は若者が貯金しないと考えているが、それは若者のせいとは言い難い」など。"] }
+                        ]
+                    },
+                    {
+                        subtitle: "上級文法の運用と討論",
+                        items: [
+                            { emoji: "⚖️", name: "文法裁判", time: "１５分", group: "二つのチーム", desc: "微妙に間違っている文を提示し、学生が弁護士となって、なぜその文法が不自然なのかを議論する。", steps: ["問題：「試験に落ちて、悲しい（❌ことだ / ⭕ものだ）。」", "二つのチームに分かれ、それぞれ「ことだ」と「ものだ」を支持する。", "教科書で調べたり話し合ったりして、「ものだ」が持つ普遍的な真理や強い感情のニュアンスを日本語で説明する。", "最後に教師が裁判官として判定を下す。"] },
+                            { emoji: "🔄", name: "文体切り替え", time: "１０分", group: "ペア", desc: "フォーマルなビジネスの文章を読み、それを即座に居酒屋で友人に愚痴る口調に変換する。", steps: ["スライドにメールを表示する：「拝啓、今日の会議の件ですが...」", "学生甲がフォーマルな口調で朗読する。", "学生乙が友人を演じる：「でさ、今日の会議なんだけど本当に...」", "文体に対する感覚と切り替えの速さを鍛える。"] },
+                            { emoji: "⚔️", name: "立場強制ディベート", time: "２０分", group: "四人グループ", desc: "長文のテーマについて討論する。くじ引きで立場（賛成・反対）を決め、自分の本当の考えとは異なる立場でも日本語で主張する。", steps: ["テーマ：日本は移民を大量に受け入れるべきか。", "くじ引きで賛成派と反対派を決める。五分間の準備時間を与える。", "「確かに〜ですが、」「一方で〜」などの導入表現を必ず使用する。", "本心に関わらず、二分間相手を説得するよう努める。"] }
+                        ]
+                    }
+                ]
+            },
+            n1: {
+                title: "最上級（１級）アクティビティ",
+                desc: "抽象的な論理展開を理解し、学術的・ニュースの日本語を口語で表現する。",
+                icon: <Brain className="w-8 h-8 text-purple-500" />,
+                theme: "purple",
+                sections: [
+                    {
+                        subtitle: "抽象概念と論理構成",
+                        items: [
+                            { emoji: "🦴", name: "接続詞の骨格再構築", time: "１５分", group: "グループ", desc: "評論文章からすべての接続詞を抜き出す。グループで何を入れるべきか話し合い、前後の論理関係を説明する。", steps: ["穴埋めの文章を配る（選択肢なし、自分で考える）。", "グループで話し合う：「ここは逆接（とはいえ）か、順接（したがって）か？」", "一つのグループに前に出てもらい、答えを入れるだけでなく、「前で甲と言い、後ろで急に展開が変わるので...」とクラス全員に説明させる。"] },
+                            { emoji: "📺", name: "ニュースコメンテーター", time: "２０分", group: "三人グループ", desc: "難しい新聞の社説を読んだ後、討論番組を模倣する。司会者一人と、異なる立場の専門家二人を決める。", steps: ["実際のニュース記事（少子化対策、円安など）を配布する。", "司会者が進行し、質問する：「この点について、専門家はどう考えますか。」", "コメンテーターは「〜にほかならない」「〜を皮切りに」などの文型を使って専門家らしく意見を述べる。"] },
+                            { emoji: "✍️", name: "言い換えへの挑戦", time: "１０分", group: "個人", desc: "読解の核心は言い換えである。最も硬い文章を一つ選び、３級レベルの簡単な日本語で説明し直す。", steps: ["問題：「本件に関しては、遺憾の意を表さざるを得ない。」", "学生はホワイトボードに簡単な表現で書く：「この問題について、本当に残念だと思わなければなりません。」", "誰の翻訳が最も自然で正確か競い合う。"] },
+                            { emoji: "🧠", name: "本文への深い問いかけ", time: "１５分", group: "クラス全員", desc: "長文を読んだ後、単語の意味を問うのではなく、「もし筆者がここにいたら、何を聞きたいか」を問う。", steps: ["記事に基づいて鋭い質問を一つ書かせる。", "例：記事に「若者は忍耐力がない」とある場合、学生は「筆者自身は若い頃、私たちよりも本当に努力していましたか」と質問する。", "一番良い質問を投票で選び、教師または別の学生が筆者になりきって答える。"] }
+                        ]
+                    }
+                ]
+            },
+            tips: {
+                title: "長文と文法の指導法",
+                desc: "「読めるけれど話せない」状態を突破するための教育戦略。",
+                icon: <Lightbulb className="w-8 h-8 text-amber-500" />,
+                theme: "amber",
+                sections: [
+                    {
+                        subtitle: "「教師が話し続け、学生が眠る」のを防ぐには？",
+                        items: [
+                            { 
+                                emoji: "💡", 
+                                name: "目的のある読解", 
+                                desc: "読解の致命傷は「教師が一文ずつ翻訳すること」。文章を読む前に、必ず任務を与える。目的があることで、読む際の集中力が変わる。",
+                                steps: [
+                                    "T：これから皆さんに新しい商品の企画を作ってもらいます。五十ページを読んで、ヒントを探してください。",
+                                    "S：（企画のアイデアを探すという目的を持って真剣に読み始める）",
+                                    "T：では、読んだ内容を使って、どんな商品を考えたか発表してください。"
+                                ] 
+                            },
+                            { 
+                                emoji: "✂️", 
+                                name: "情報の分割", 
+                                desc: "長い文章を思い切って分割する。各学生が情報の一部だけを持ち、それを口頭で共有しなければ全体像が分からない状況を作る。",
+                                steps: [
+                                    "T：クラスを三つのグループに分けます。第一グループは第一段落だけを読んでください。",
+                                    "S：（それぞれの段落を読む）",
+                                    "T：では、異なる段落を読んだ三人で新しいグループを作ってください。自分の言葉で説明して、全体の話をつなげてください。",
+                                    "S：私の段落にはこう書いてありました。だから次は..."
+                                ] 
+                            },
+                            { 
+                                emoji: "🔨", 
+                                name: "文型を使った極端な場面設定", 
+                                desc: "日常会話で使いにくい文型は、教科書の例文をそのまま読ませるのではなく、感情が動く極端な場面を設定する。",
+                                steps: [
+                                    "T：皆さんは会社の百万円のパソコンを壊してしまいました。今、社長が目の前にいます。「他に方法がない」という時、「〜ざるを得ない」を使います。",
+                                    "T：では、社長に謝ってください。",
+                                    "S：社長、本当に申し訳ありません。責任をとって、会社を辞めざるを得ません。",
+                                    "T：いいですね。では、終電に乗り遅れて、お金もありません。歩くしかないです。どう言いますか。",
+                                    "S：家まで歩かざるを得ません。"
+                                ] 
+                            },
+                            { 
+                                emoji: "🎤", 
+                                name: "口頭での要約と振り返り", 
+                                desc: "授業の最後は、必ず学生が自分の言葉で要約する時間にする。正確さよりも流暢さを重視する。",
+                                steps: [
+                                    "T：教科書を閉じてください。今日学んだ「〜からには」を使って、今日の授業の感想を言ってください。",
+                                    "S：日本語を勉強するからには、絶対に１級に合格したいです。",
+                                    "T：素晴らしいですね。では、今日の記事について、筆者はどう考えていましたか。自分の言葉で説明してください。",
+                                    "S：筆者は環境問題について、もっと早く対策をとるべきだったと考えています。"
+                                ] 
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        const TabNav = ({ currentTab, setTab }) => {
+            const tabs = [
+                { id: 'n5n4', label: '初階 ５級・４級', color: 'text-blue-600', border: 'border-blue-500' },
+                { id: 'n3n2', label: '中上級 ３級・２級', color: 'text-emerald-600', border: 'border-emerald-500' },
+                { id: 'n1', label: '最上級 １級', color: 'text-purple-600', border: 'border-purple-500' },
+                { id: 'tips', label: '長文の指導法', color: 'text-amber-600', border: 'border-amber-500' },
+            ];
+
+            return (
+                <div className="sticky top-0 z-40 glass-nav border-b border-gray-200 shadow-sm mb-8">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6">
+                        <div className="flex space-x-1 sm:space-x-8 overflow-x-auto hide-scroll">
+                            {tabs.map(tab => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setTab(tab.id)}
+                                    className={`whitespace-nowrap py-4 px-3 sm:px-4 text-sm sm:text-base font-bold border-b-4 transition-colors ${
+                                        currentTab === tab.id 
+                                        ? `${tab.color} ${tab.border}` 
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ActivityModal = ({ activity, onClose, themeColor }) => {
+            if (!activity) return null;
+
+            const bgMap = {
+                blue: 'bg-blue-500', emerald: 'bg-emerald-500', purple: 'bg-purple-500', amber: 'bg-amber-500'
+            };
+            const textMap = {
+                blue: 'text-blue-700', emerald: 'text-emerald-700', purple: 'text-purple-700', amber: 'text-amber-700'
+            };
+            const lightBgMap = {
+                blue: 'bg-blue-50', emerald: 'bg-emerald-50', purple: 'bg-purple-50', amber: 'bg-amber-50'
+            };
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+                        
+                        <div className={`${lightBgMap[themeColor]} p-6 border-b border-gray-100 flex justify-between items-start`}>
+                            <div className="flex items-start gap-4">
+                                <div className="text-5xl mt-1">{activity.emoji}</div>
+                                <div>
+                                    <h2 className="text-2xl font-bold text-gray-800 mb-2">{activity.name}</h2>
+                                    {activity.time && (
+                                        <div className="flex gap-2">
+                                            <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${bgMap[themeColor]} text-white flex items-center gap-1`}>
+                                                <Clock className="w-3 h-3" /> {activity.time}
+                                            </span>
+                                            {activity.group && (
+                                                <span className={`px-2.5 py-1 rounded-md text-xs font-bold bg-gray-200 text-gray-700 flex items-center gap-1`}>
+                                                    <Users className="w-3 h-3" /> {activity.group}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-white/50 rounded-full transition-colors">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+                            <div>
+                                <h3 className={`text-lg font-bold mb-2 flex items-center gap-2 ${textMap[themeColor]}`}>
+                                    <Lightbulb className="w-5 h-5" /> 活動目的與簡介
+                                </h3>
+                                <p className="text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    {activity.desc}
+                                </p>
+                            </div>
+                            
+                            <div>
+                                <h3 className={`text-lg font-bold mb-3 flex items-center gap-2 ${textMap[themeColor]}`}>
+                                    <BookOpen className="w-5 h-5" /> 實施步驟
+                                </h3>
+                                <div className="space-y-3 pl-2">
+                                    {activity.steps.map((step, idx) => (
+                                        <div key={idx} className="flex gap-3">
+                                            <div className={`flex-shrink-0 w-6 h-6 rounded-full ${bgMap[themeColor]} text-white flex items-center justify-center text-sm font-bold mt-0.5`}>
+                                                {idx + 1}
+                                            </div>
+                                            <p className="text-gray-700 leading-relaxed pt-0.5">{step}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-4 border-t border-gray-100 bg-gray-50 text-center">
+                            <button onClick={onClose} className={`px-8 py-2.5 ${bgMap[themeColor]} text-white font-bold rounded-lg hover:opacity-90 transition-opacity shadow-md`}>
+                                關閉視窗
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const MainContent = () => {
+            const [currentTab, setTab] = useState('n3n2');
+            const [selectedActivity, setSelectedActivity] = useState(null);
+            const [isFading, setIsFading] = useState(false);
+
+            const data = activityDB[currentTab];
+
+            useEffect(() => {
+                setIsFading(true);
+                const timer = setTimeout(() => setIsFading(false), 200);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return () => clearTimeout(timer);
+            }, [currentTab]);
+
+            const bgMap = { blue: 'bg-blue-50', emerald: 'bg-emerald-50', purple: 'bg-purple-50', amber: 'bg-amber-50' };
+            const borderMap = { blue: 'border-blue-200', emerald: 'border-emerald-200', purple: 'border-purple-200', amber: 'border-amber-200' };
+            const textMap = { blue: 'text-blue-800', emerald: 'text-emerald-800', purple: 'text-purple-800', amber: 'text-amber-800' };
+
+            return (
+                <div className="min-h-screen pb-20">
+                    <TabNav currentTab={currentTab} setTab={setTab} />
+                    
+                    <main className={`max-w-6xl mx-auto px-4 sm:px-6 transition-opacity duration-200 ${isFading ? 'opacity-0' : 'opacity-100'}`}>
+                        
+                        <div className={`${bgMap[data.theme]} border ${borderMap[data.theme]} rounded-2xl p-8 mb-10 flex flex-col md:flex-row items-center gap-6 shadow-sm`}>
+                            <div className="bg-white p-4 rounded-full shadow-sm">
+                                {data.icon}
+                            </div>
+                            <div className="text-center md:text-left">
+                                <h1 className={`text-3xl font-black mb-2 ${textMap[data.theme]}`}>{data.title}</h1>
+                                <p className="text-gray-600 text-lg">{data.desc}</p>
+                            </div>
+                        </div>
+
+                        <div className="space-y-12">
+                            {data.sections.map((section, sIdx) => (
+                                <div key={sIdx}>
+                                    <h2 className={`text-xl font-bold mb-6 flex items-center gap-2 border-b-2 pb-2 ${borderMap[data.theme]} ${textMap[data.theme]}`}>
+                                        <span className="w-2 h-6 rounded bg-current opacity-50"></span>
+                                        {section.subtitle}
+                                    </h2>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {section.items.map((item, iIdx) => (
+                                            <div 
+                                                key={iIdx} 
+                                                onClick={() => setSelectedActivity(item)}
+                                                className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm card-hover cursor-pointer relative overflow-hidden group"
+                                            >
+                                                <div className="flex gap-4">
+                                                    <div className="text-4xl group-hover:scale-110 transition-transform">{item.emoji}</div>
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-gray-800 mb-2 group-hover:text-blue-600 transition-colors">
+                                                            {item.name}
+                                                        </h3>
+                                                        <p className="text-gray-500 text-sm line-clamp-2 mb-4">
+                                                            {item.desc}
+                                                        </p>
+                                                        {item.time && (
+                                                            <div className="flex gap-2 opacity-70">
+                                                                <span className="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-1 rounded flex items-center gap-1">
+                                                                    <Clock className="w-3 h-3" /> {item.time}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className={`absolute bottom-0 left-0 h-1 w-full transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left ${data.theme === 'blue' ? 'bg-blue-500' : data.theme === 'emerald' ? 'bg-emerald-500' : data.theme === 'purple' ? 'bg-purple-500' : 'bg-amber-500'}`}></div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+
+                    <ActivityModal 
+                        activity={selectedActivity} 
+                        onClose={() => setSelectedActivity(null)} 
+                        themeColor={data.theme}
+                    />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<MainContent />);
+    </script>
+</body>
+</html>
